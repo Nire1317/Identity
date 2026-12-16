@@ -1,0 +1,63 @@
+# Render blueprint for Identity.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Before deploying:
+#   1. Create a PostgreSQL database (Neon, Render Postgres, …).
+#   2. Create a GitHub OAuth App and set its callback to <api-url>/api/auth/github/callback.
+#   3. Fill in the values marked `sync: false` in the Render dashboard.
+
+services:
+  - type: web
+    name: profileforge-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci && npm run build -w @profileforge/api
+    startCommand: node identity-be/dist/server.cjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: WEB_ORIGIN
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: TRUST_PROXY
+        value: true
+      - key: DEV_AUTH_ENABLED
+        value: false
+      - key: RUN_MIGRATIONS_ON_START
+        value: true
+      - key: RUN_SEED_ON_START
+        value: true
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+
+  - type: web
+    name: profileforge-web
+    runtime: static
+    buildCommand: npm ci && npm run build -w @profileforge/web
+    staticPublishPath: identity-fe/dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

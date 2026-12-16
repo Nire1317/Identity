@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Identity — show the developer behind the code. Build your GitHub profile README visually, preview it live, and publish it to your profile repository."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes the wrong colours.
+      // Mirrors src/lib/theme.ts: light by default, `system` follows the OS.
+      (function () {
+        var root = document.documentElement;
+        var theme = 'light';
+        try {
+          var stored = localStorage.getItem('identity.theme');
+          if (!stored) stored = localStorage.getItem('profileforge.color-scheme');
+          if (stored === 'dark') theme = 'dark';
+          if (
+            stored === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            theme = 'dark';
+          }
+        } catch (error) {}
+        root.classList.add(theme);
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff');
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Identity — build your GitHub profile README</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

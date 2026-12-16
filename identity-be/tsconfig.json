@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "types": ["node"],
+    "verbatimModuleSyntax": false
+  },
+  "include": ["src", "tests", "vitest.config.ts"]
+}

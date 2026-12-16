@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+identity-be/data/
+*.sqlite
+*.sqlite3
+.vercel
+.vscode/
+.idea/

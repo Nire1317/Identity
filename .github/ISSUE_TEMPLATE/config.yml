@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Nire1317/Identity/security/advisories/new
+    about: Report security issues privately. Never open a public issue for them.
+  - name: Questions and setup help
+    url: https://github.com/Nire1317/Identity/discussions
+    about: Ask for help with local setup, deployment or GitHub configuration.
+  - name: Documentation
+    url: https://github.com/Nire1317/Identity/tree/main/docs
+    about: Architecture, API, database, environment and deployment guides.

@@ -1,0 +1,469 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------------------- */
+/* Design tokens. Values are RGB triplets so Tailwind can apply alpha (`bg-ink/10`).         */
+/* Light is the default; `html.dark` is set before first paint by the script in index.html.  */
+/* ---------------------------------------------------------------------------------------- */
+
+/* `.pf-scheme-*` pin one region (the README preview) to a scheme regardless of the app's. */
+:root,
+.pf-scheme-light {
+  color-scheme: light;
+  --pf-bg: 255 255 255;
+  --pf-surface: 255 255 255;
+  --pf-subtle: 248 248 248;
+  --pf-wash: 245 245 245;
+  --pf-line: 229 229 229;
+  --pf-line-strong: 212 212 212;
+  --pf-text: 17 17 17;
+  --pf-muted: 115 115 115;
+  --pf-faint: 163 163 163;
+  --pf-primary: 17 17 17;
+  --pf-primary-fg: 255 255 255;
+  --pf-success: 21 128 61;
+  --pf-warning: 180 83 9;
+  --pf-danger: 220 38 38;
+  /* README preview only: mirrors GitHub's link colour so the preview matches the real page. */
+  --pf-md-link: 9 105 218;
+}
+
+html.dark,
+.pf-scheme-dark {
+  color-scheme: dark;
+  --pf-bg: 17 17 17;
+  --pf-surface: 23 23 23;
+  --pf-subtle: 26 26 26;
+  --pf-wash: 38 38 38;
+  --pf-line: 48 48 48;
+  --pf-line-strong: 64 64 64;
+  --pf-text: 250 250 250;
+  --pf-muted: 163 163 163;
+  --pf-faint: 115 115 115;
+  --pf-primary: 255 255 255;
+  --pf-primary-fg: 17 17 17;
+  --pf-success: 74 222 128;
+  --pf-warning: 251 191 36;
+  --pf-danger: 248 113 113;
+  --pf-md-link: 68 147 248;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-base text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::selection {
+    background: rgb(var(--pf-text) / 0.14);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--pf-text));
+    outline-offset: 2px;
+  }
+
+  /* Inputs draw their own focus border instead of an offset outline. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--pf-line-strong));
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--pf-faint));
+    background-clip: content-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .pf-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--pf-line-strong)) transparent;
+  }
+
+  /* Small uppercase label for panel and group headings. */
+  .pf-label {
+    @apply text-2xs font-medium uppercase tracking-[0.06em] text-muted;
+  }
+
+  .pf-input {
+    @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors
+      placeholder:text-faint hover:border-line-strong
+      focus:border-ink/50 focus:outline-none focus:ring-2 focus:ring-ink/10
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .pf-kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-subtle px-1 font-mono text-2xs text-muted;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------- */
+/* Motion. Plain CSS (not Tailwind config) so it works without restarting the dev server.     */
+/* Everything here is switched off for people who prefer reduced motion (see the end).       */
+/* ---------------------------------------------------------------------------------------- */
+
+@keyframes pf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pf-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pf-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(260%);
+  }
+}
+
+@keyframes pf-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* No `to` frame: it eases back to the element's own background, whatever that is. */
+@keyframes pf-flash {
+  from {
+    background-color: rgb(var(--pf-text) / 0.1);
+  }
+}
+
+/* Briefly tints an element to show where something just happened. */
+.pf-flash {
+  animation: pf-flash 1100ms ease-out;
+}
+
+/* One-off entrance, staggered with --pf-delay. `backwards` fill so that once finished the
+   element's own styles (hover, busy opacity…) apply again. */
+.pf-rise {
+  animation: pf-rise 800ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--pf-delay, 0ms);
+}
+
+/* Children of a list rise in one after another. */
+.pf-stagger > * {
+  animation: pf-rise 560ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pf-stagger > :nth-child(2) {
+  animation-delay: 45ms;
+}
+.pf-stagger > :nth-child(3) {
+  animation-delay: 90ms;
+}
+.pf-stagger > :nth-child(4) {
+  animation-delay: 135ms;
+}
+.pf-stagger > :nth-child(5) {
+  animation-delay: 180ms;
+}
+.pf-stagger > :nth-child(6) {
+  animation-delay: 225ms;
+}
+.pf-stagger > :nth-child(n + 7) {
+  animation-delay: 270ms;
+}
+
+/* Route entrance. Opacity only, so fixed-position overlays are never offset. */
+.pf-page {
+  animation: pf-fade 260ms ease-out backwards;
+}
+
+/* Scroll reveal: hidden until the Reveal component marks it as shown. */
+.pf-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--pf-delay, 0ms);
+}
+.pf-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* A rule that draws itself from the left when its revealed parent appears. */
+.pf-draw {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(var(--pf-delay, 0ms) + 120ms);
+}
+[data-shown] .pf-draw {
+  transform: scaleX(1);
+}
+
+/* Infinite horizontal ticker. The track holds the items twice. */
+.pf-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.pf-marquee-track {
+  animation: pf-marquee var(--pf-marquee-duration, 48s) linear infinite;
+}
+.pf-marquee:hover .pf-marquee-track {
+  animation-play-state: paused;
+}
+
+.pf-cue {
+  animation: pf-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.pf-progress {
+  transform-origin: left;
+  animation: pf-progress var(--pf-progress-duration, 4s) linear both;
+}
+
+/* Smooth open and close for <details> where the browser supports it. */
+.pf-details {
+  interpolate-size: allow-keywords;
+}
+.pf-details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    content-visibility 320ms allow-discrete;
+}
+.pf-details[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-reveal,
+  .pf-draw {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .pf-rise,
+  .pf-flash,
+  .pf-stagger > *,
+  .pf-page,
+  .pf-marquee-track,
+  .pf-cue,
+  .pf-progress {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------- */
+/* GitHub-flavoured Markdown rendering (the README preview)                                  */
+/* ---------------------------------------------------------------------------------------- */
+
+.markdown-body {
+  color: rgb(var(--pf-text));
+  font-size: 15px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+.markdown-body > *:first-child {
+  margin-top: 0 !important;
+}
+.markdown-body > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 24px 0 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.markdown-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgb(var(--pf-line));
+}
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgb(var(--pf-line));
+}
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+.markdown-body h4 {
+  font-size: 1em;
+}
+
+.markdown-body p {
+  margin: 0 0 16px;
+}
+
+.markdown-body a {
+  color: rgb(var(--pf-md-link));
+  text-decoration: none;
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body strong {
+  font-weight: 600;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0 0 16px;
+  padding-left: 2em;
+}
+.markdown-body ul {
+  list-style: disc;
+}
+.markdown-body ol {
+  list-style: decimal;
+}
+.markdown-body li + li {
+  margin-top: 0.25em;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+.markdown-body img[align='center'] {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.markdown-body img[align='left'] {
+  display: block;
+  margin-right: auto;
+}
+.markdown-body img[align='right'] {
+  display: block;
+  margin-left: auto;
+}
+
+.markdown-body hr {
+  height: 0.25em;
+  margin: 24px 0;
+  border: 0;
+  background: rgb(var(--pf-line));
+}
+
+.markdown-body blockquote {
+  margin: 0 0 16px;
+  padding: 0 1em;
+  border-left: 0.25em solid rgb(var(--pf-line-strong));
+  color: rgb(var(--pf-muted));
+}
+
+.markdown-body code {
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  background: rgb(var(--pf-text) / 0.07);
+  font-family: theme('fontFamily.mono');
+  font-size: 85%;
+}
+
+.markdown-body pre {
+  margin: 0 0 16px;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 6px;
+  background: rgb(var(--pf-subtle));
+  font-size: 85%;
+  line-height: 1.45;
+}
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 100%;
+}
+
+.markdown-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 16px;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.markdown-body th,
+.markdown-body td {
+  padding: 6px 13px;
+  border: 1px solid rgb(var(--pf-line));
+}
+.markdown-body th {
+  font-weight: 600;
+}
+.markdown-body tr:nth-child(2n) {
+  background: rgb(var(--pf-subtle));
+}
+
+/* The builder preview renders each section in its own block; keep the document's outer
+   margins tight exactly as a single rendered README would. */
+.pf-blocks > :first-child .pf-block-body > :first-child {
+  margin-top: 0 !important;
+}
+.pf-blocks > :last-child .pf-block-body > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.markdown-body .pf-align-center {
+  text-align: center;
+}
