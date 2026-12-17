@@ -120,14 +120,31 @@ export interface ShieldsBadgeInput {
   labelColor?: string;
 }
 
+/**
+ * shields.io draws a named logo in its brand colour unless told otherwise, and that is usually
+ * the badge's own background (TypeScript, Node.js, LinkedIn…), so the logo vanishes. Pick white
+ * or near-black by the background's luminance instead.
+ */
+export function badgeLogoColor(background: string): string {
+  const hex = background.replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return 'white';
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '111111' : 'white';
+}
+
 export function shieldsBadgeUrl(input: ShieldsBadgeInput): string {
   const label = shieldsEncode(input.label || 'badge');
   const message = input.message ? `-${shieldsEncode(input.message)}` : '';
   const color = input.color.replace(/^#/, '').replace(/[^0-9a-fA-F]/g, '') || '6366F1';
   const params = new URLSearchParams();
   params.set('style', input.style ?? 'for-the-badge');
-  if (input.logo) params.set('logo', input.logo);
-  if (input.logoColor) params.set('logoColor', input.logoColor);
+  if (input.logo) {
+    params.set('logo', input.logo);
+    params.set('logoColor', input.logoColor ?? badgeLogoColor(color));
+  }
   if (input.labelColor) params.set('labelColor', input.labelColor.replace(/^#/, ''));
   return `https://img.shields.io/badge/${label}${message}-${color}?${params.toString()}`;
 }

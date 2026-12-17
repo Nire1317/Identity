@@ -21,7 +21,7 @@ export const introDefinition: SectionDefinition<'intro'> = {
         { label: 'Center', value: 'center' },
       ],
     },
-    { key: 'imageUrl', label: 'Image URL', type: 'text', placeholder: 'https://…' },
+    { key: 'imageUrl', label: 'Image URL', type: 'text', placeholder: 'https://…', emoji: false },
     { key: 'imageAlt', label: 'Image alt text', type: 'text' },
     {
       key: 'imageWidth',

@@ -1,12 +1,15 @@
 import {
   footerAssetFilename,
   heroAssetFilename,
+  splitTechItems,
+  techStackAssetFilename,
   typingAssetFilename,
   type ProjectConfig,
   type Theme,
   type HeroProps,
 } from '@profileforge/shared';
 import { dividerSvg, heroBannerSvg, safeColor, typingBannerSvg } from './svg';
+import { techStackSvg } from './tech-stack';
 
 export interface AssetSpec {
   filename: string;
@@ -74,6 +77,19 @@ export function collectProjectAssets(config: ProjectConfig): AssetSpec[] {
           contentType: 'image/svg+xml',
         });
       }
+    }
+
+    if (section.type === 'techStack' && section.props.style === 'icons') {
+      section.props.groups.forEach((group, index) => {
+        const { icons } = splitTechItems(group.items);
+        if (icons.length === 0) return;
+        const filename = techStackAssetFilename(section.id, index);
+        assets.set(filename, {
+          filename,
+          content: techStackSvg(icons, config.theme.mode),
+          contentType: 'image/svg+xml',
+        });
+      });
     }
 
     if (section.type === 'footer' && section.props.showAttribution) {

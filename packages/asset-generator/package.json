@@ -10,12 +10,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "icons": "tsx scripts/build-tech-icons.ts"
   },
   "dependencies": {
     "@profileforge/shared": "*"
   },
   "devDependencies": {
+    "tech-stack-icons": "^3.7.10",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
   }

@@ -259,7 +259,7 @@ export function importMarkdown(markdown: string, options: ImportOptions = {}): P
         sections.push(
           createSection(
             'techStack',
-            { heading: truncate(chunk.heading, 120), style: 'badges', groups },
+            { heading: truncate(chunk.heading, 120), style: 'logos', groups },
             'imported-tech',
           ),
         );

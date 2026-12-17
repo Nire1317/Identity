@@ -127,8 +127,36 @@ export function buildAuthorizeUrl(github: GitHubAppConfig, state: string): strin
     scope: github.scopes.join(' '),
     state,
     allow_signup: 'true',
+    // Always show GitHub's account picker, even when the app was authorized before.
+    prompt: 'select_account',
   });
   return `https://github.com/login/oauth/authorize?${params.toString()}`;
+}
+
+/**
+ * Revoke a single OAuth token (used when the user cancels a pending connection).
+ * Best effort: failures are logged and ignored because the token is discarded anyway.
+ */
+export async function revokeOAuthToken(github: GitHubAppConfig, token: string): Promise<void> {
+  try {
+    const basic = Buffer.from(`${github.clientId}:${github.clientSecret}`).toString('base64');
+    const response = await fetch(`${API_BASE}/applications/${github.clientId}/token`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Basic ${basic}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+        'User-Agent': USER_AGENT,
+      },
+      body: JSON.stringify({ access_token: token }),
+    });
+    if (!response.ok && response.status !== 404) {
+      console.warn(`[api] GitHub token revocation returned ${response.status}.`);
+    }
+  } catch (error) {
+    console.warn('[api] GitHub token revocation failed:', error);
+  }
 }
 
 export interface OAuthExchangeResult {

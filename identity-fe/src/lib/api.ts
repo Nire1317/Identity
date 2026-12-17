@@ -1,6 +1,7 @@
 import type {
   ApiErrorBody,
   GitHubRepoDTO,
+  PendingGitHubConnectionDTO,
   ProjectConfig,
   ProjectDTO,
   ProjectSummary,
@@ -122,9 +123,24 @@ export const api = {
     return request<{ user: PublicUser }>('/auth/github', { method: 'DELETE' });
   },
 
-  /** Full-page OAuth start; the API redirects back with a session cookie. */
+  /** Full-page OAuth start; the API redirects back to /connect/github for confirmation. */
   githubLoginUrl(): string {
     return `${BASE_URL}/auth/github`;
+  },
+
+  getPendingGitHub(signal?: AbortSignal): Promise<{ pending: PendingGitHubConnectionDTO }> {
+    return request<{ pending: PendingGitHubConnectionDTO }>('/auth/github/pending', { signal });
+  },
+
+  confirmGitHub(): Promise<SessionDTO> {
+    return request<SessionDTO>('/auth/github/confirm', {
+      method: 'POST',
+      body: { confirm: true },
+    });
+  },
+
+  cancelGitHub(): Promise<{ ok: boolean }> {
+    return request<{ ok: boolean }>('/auth/github/cancel', { method: 'POST' });
   },
 
   /* --- projects ------------------------------------------------------------------------ */

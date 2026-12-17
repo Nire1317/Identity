@@ -66,7 +66,7 @@ export const socialLinksDefinition: SectionDefinition<'socialLinks'> = {
             { label: 'Email', value: 'email' },
           ],
         },
-        { key: 'url', label: 'URL', type: 'text', placeholder: 'https://…' },
+        { key: 'url', label: 'URL', type: 'text', placeholder: 'https://…', emoji: false },
         { key: 'label', label: 'Custom label', type: 'text', help: 'Optional override.' },
       ],
     },

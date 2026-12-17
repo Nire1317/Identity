@@ -2,10 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   defaultSectionProps,
   defaultTheme,
+  resolveTech,
+  TECH_CATALOG,
   type ProjectConfig,
   type Section,
 } from '@profileforge/shared';
-import { collectProjectAssets, heroBannerSvg, badgeSvg, svgToDataUri } from './index';
+import {
+  collectProjectAssets,
+  hasTechIcon,
+  heroBannerSvg,
+  badgeSvg,
+  scopeSvgIds,
+  svgToDataUri,
+  techIconSvg,
+  techStackSvg,
+} from './index';
 
 const theme = defaultTheme;
 
@@ -40,6 +51,19 @@ describe('hero banner', () => {
     expect(svg.endsWith('</svg>\n')).toBe(true);
   });
 
+  it('keeps the accent bar below a subtitle when the title wraps', () => {
+    const svg = heroBannerSvg(
+      options({
+        title: 'Building apps that live in your pocket.',
+        subtitle: 'Mobile developer shipping cross-platform apps.',
+      }),
+    );
+    const textYs = [...svg.matchAll(/<text x="64" y="(\d+)"/g)].map((match) => Number(match[1]));
+    const barY = Number(/<rect x="64" y="(\d+)" width="\d+" height="4"/.exec(svg)?.[1]);
+    expect(textYs).toHaveLength(3);
+    expect(barY).toBeGreaterThan(Math.max(...textYs) + 10);
+  });
+
   it('escapes user text and rejects unsafe colors', () => {
     const svg = heroBannerSvg(
       options({
@@ -67,6 +91,36 @@ describe('badges and data uris', () => {
   });
 });
 
+describe('tech stack icons', () => {
+  it('bundles an SVG for every icon the catalog uses', () => {
+    for (const entry of TECH_CATALOG) {
+      if (!entry.icon) continue;
+      expect(hasTechIcon(entry.icon), `${entry.name} -> ${entry.icon}`).toBe(true);
+      expect(techIconSvg(entry.icon, 'dark')!.startsWith('<svg')).toBe(true);
+    }
+  });
+
+  it('gives each placed icon its own ids so clip paths do not collide', () => {
+    const scoped = scopeSvgIds(
+      '<svg><g clip-path="url(#a)"><use href="#b"/></g><defs><clipPath id="a"/></defs></svg>',
+      't1-',
+    );
+    expect(scoped).toContain('clip-path="url(#t1-a)"');
+    expect(scoped).toContain('href="#t1-b"');
+    expect(scoped).toContain('id="t1-a"');
+
+    const svg = techStackSvg([resolveTech('React'), resolveTech('Supabase')], 'dark');
+    const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(svg).not.toMatch(/<script|\son[a-z]+=/i);
+  });
+
+  it('uses the dark logo variant on dark themes', () => {
+    expect(techIconSvg('nextjs', 'dark')).toContain('#fff');
+    expect(techIconSvg('nextjs', 'light')).toContain('#000');
+  });
+});
+
 describe('project asset collection', () => {
   it('collects hero and divider assets with stable filenames', () => {
     const config = makeConfig();
@@ -77,6 +131,34 @@ describe('project asset collection', () => {
 
     const again = collectProjectAssets(config);
     expect(again.map((asset) => asset.filename)).toEqual(assets.map((asset) => asset.filename));
+  });
+
+  it('draws one tech-stack image per group that has logo icons', () => {
+    const config = makeConfig();
+    config.sections.push({
+      id: 'stack-1',
+      type: 'techStack',
+      visible: true,
+      props: {
+        heading: 'Stack',
+        style: 'icons',
+        groups: [
+          { label: 'Mobile', items: ['React Native', 'Expo', 'Supabase'] },
+          { label: 'Only badges', items: ['Linux', 'Some Unknown Tool'] },
+        ],
+      },
+    });
+    const assets = collectProjectAssets(config);
+    const stack = assets.filter((asset) => asset.filename.startsWith('profileforge/stack-'));
+    expect(stack.map((asset) => asset.filename)).toEqual(['profileforge/stack-stack-1-0.svg']);
+    const svg = stack[0]!.content;
+    expect(svg).toContain('aria-label="React Native, Expo, Supabase"');
+    expect(svg.match(/<rect /g)).toHaveLength(3);
+
+    config.sections[2] = { ...config.sections[2]!, props: { ...config.sections[2]!.props, style: 'badges' } } as Section;
+    expect(collectProjectAssets(config).some((asset) => asset.filename.includes('stack-'))).toBe(
+      false,
+    );
   });
 
   it('omits assets for hidden sections', () => {

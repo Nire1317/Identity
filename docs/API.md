@@ -109,14 +109,33 @@ Returns the current session without ever exposing tokens.
 
 ### `GET /api/auth/github`
 
-Starts the OAuth flow (302 to GitHub). Responds `503 GITHUB_NOT_CONFIGURED` when
-`GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are missing.
+Starts the OAuth flow (302 to GitHub with `prompt=select_account`, so GitHub always shows its
+account picker). Responds `503 GITHUB_NOT_CONFIGURED` when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET`
+are missing.
 
 ### `GET /api/auth/github/callback`
 
-OAuth callback. On success it regenerates the session, stores the encrypted token and redirects to
-`{WEB_ORIGIN}/dashboard?connected=1`. On failure it redirects to
+OAuth callback. On success it links **nothing yet**: it keeps the GitHub profile and the encrypted
+token in the session as a pending connection for 10 minutes and redirects to
+`{WEB_ORIGIN}/connect/github`, where the user confirms or cancels. On failure it redirects to
 `{WEB_ORIGIN}/?authError=<message>`.
+
+### `GET /api/auth/github/pending`
+
+Returns `{ pending: PendingGitHubConnectionDTO }` (login, name, email, avatar, scopes, `expiresAt`
+and `currentLogin` when someone is already signed in). Never includes the token. `404 NOT_FOUND`
+when nothing is pending or it expired.
+
+### `POST /api/auth/github/confirm`
+
+Body must be `{ "confirm": true }` (`422 VALIDATION_ERROR` otherwise). The JSON body forces a CORS
+preflight, so other sites cannot confirm on the user's behalf. Upserts the user, stores the encrypted
+token, regenerates the session and returns a `SessionDTO`. `404 NOT_FOUND` when nothing is pending.
+
+### `POST /api/auth/github/cancel`
+
+Discards the pending connection and revokes its new token on GitHub (best effort). Returns
+`{ "ok": true }`.
 
 ### `POST /api/auth/logout`
 
