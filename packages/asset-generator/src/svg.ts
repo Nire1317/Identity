@@ -93,8 +93,13 @@ export function heroBannerSvg(options: BannerOptions): string {
   const titleLines = wrapText(options.title || 'Developer', 30, 2);
   const subtitleLines = options.subtitle ? wrapText(options.subtitle, 64, 2) : [];
   const titleSize = titleLines.length > 1 ? 40 : 44;
-  const height = subtitleLines.length > 0 ? 250 : 210;
   const startY = subtitleLines.length > 0 ? 112 : 128;
+  // Baseline of the last line of text; the banner grows so the accent bar stays below it.
+  const lastTextY =
+    subtitleLines.length > 0
+      ? startY + titleLines.length * (titleSize + 8) + 12 + (subtitleLines.length - 1) * 24
+      : startY + (titleLines.length - 1) * (titleSize + 8);
+  const height = Math.max(subtitleLines.length > 0 ? 250 : 210, lastTextY + 64);
 
   const title = titleLines
     .map(

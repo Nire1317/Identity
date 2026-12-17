@@ -29,15 +29,18 @@ describe('markdown generation', () => {
     for (const template of officialTemplates) {
       const result = buildReadme(template.config, { assetMode: 'relative' });
       expect(result.errors, `${template.slug}: ${result.errors.join(', ')}`).toHaveLength(0);
-      // A template only ships SVG assets when its hero draws a banner; text-only
-      // templates such as minimal-developer intentionally produce none.
-      const hasBanner = template.config.sections.some(
+      // A template ships SVG assets when its hero draws a banner or its tech stack shows logo
+      // tiles; templates with neither produce none.
+      const hasGeneratedArt = template.config.sections.some(
         (section) =>
-          section.type === 'hero' &&
           section.visible &&
-          (section.props as { bannerStyle?: string }).bannerStyle !== 'none',
+          ((section.type === 'hero' &&
+            (section.props as { bannerStyle?: string }).bannerStyle !== 'none') ||
+            (section.type === 'techStack' &&
+              (section.props as { style?: string }).style === 'icons')),
       );
-      expect(result.assets.length > 0, template.slug).toBe(hasBanner);
+      expect(result.assets.length > 0, template.slug).toBe(hasGeneratedArt);
+      expect(result.markdown, template.slug).not.toContain('skillicons.dev');
     }
   });
 

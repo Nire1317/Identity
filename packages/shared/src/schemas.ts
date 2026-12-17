@@ -79,8 +79,8 @@ export const techGroupSchema = z.object({
 });
 
 export const techStackPropsSchema = z.object({
-  heading: text(120).default('Technology Stack'),
-  style: z.enum(['badges', 'flat', 'list']).default('badges'),
+  heading: text(120).default('🛠️ Technology Stack'),
+  style: z.enum(['logos', 'icons', 'badges', 'flat', 'list']).default('logos'),
   groups: z
     .array(techGroupSchema)
     .max(6)

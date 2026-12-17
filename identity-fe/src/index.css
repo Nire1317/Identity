@@ -380,6 +380,8 @@ html.dark,
 }
 
 .markdown-body img {
+  /* Tailwind's preflight makes images blocks; GitHub keeps them inline so badges share a row. */
+  display: inline;
   max-width: 100%;
   height: auto;
   vertical-align: middle;

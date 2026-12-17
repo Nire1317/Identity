@@ -21,6 +21,15 @@ export class FakeGitHub {
   assets = new Map<string, FakeFile>();
   readmeShaSequence: string[] | null = null;
   calls: FakeCall[] = [];
+  /** Account returned by the OAuth token exchange and `GET /user`. */
+  oauthUser = {
+    id: 4242,
+    login: 'octo-dev',
+    name: 'Octo Dev',
+    email: null as string | null,
+    avatar_url: 'https://avatars.example.com/octo-dev.png',
+  };
+  oauthToken = 'gho_fake_oauth_token_value';
 
   private readmeReads = 0;
   private counter = 1;
@@ -47,6 +56,21 @@ export class FakeGitHub {
     const method = init?.method ?? 'GET';
     const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, string>) : undefined;
     this.calls.push({ method, url: `${url.pathname}${url.search}`, body });
+
+    if (url.hostname === 'github.com' && url.pathname === '/login/oauth/access_token') {
+      return this.json({
+        access_token: this.oauthToken,
+        scope: 'read:user,user:email,public_repo',
+        token_type: 'bearer',
+      });
+    }
+    if (url.pathname === '/user' && method === 'GET') return this.json(this.oauthUser);
+    if (url.pathname.startsWith('/user/emails')) {
+      return this.json([{ email: 'octo@example.com', primary: true, verified: true }]);
+    }
+    if (/^\/applications\/[^/]+\/token$/.test(url.pathname) && method === 'DELETE') {
+      return new Response(null, { status: 204 });
+    }
 
     if (url.pathname === '/user/repos') {
       if (this.rateLimited) {

@@ -150,8 +150,11 @@ See [API.md](API.md) for endpoints.
 
 - GitHub OAuth is a manual authorization-code flow (`/api/auth/github` → callback) with a `state`
   value stored in the session.
-- The callback upserts the user, stores the encrypted access token and requested scopes, and
-  rotates the session ID to prevent fixation.
+- GitHub always shows its account picker (`prompt=select_account`). The callback stores the profile
+  and encrypted token in the session as a pending connection; nothing is linked until the user
+  confirms the account on `/connect/github`. Confirming upserts the user, stores the encrypted
+  access token and requested scopes, and rotates the session ID to prevent fixation. Cancelling
+  revokes the new token.
 - Sessions live in the `sessions` table through a Sequelize-backed store, so multiple API instances
   can share sessions and restarts do not sign everyone out.
 - `GET /api/auth/session` is the frontend's bootstrap call. It reports whether GitHub OAuth is

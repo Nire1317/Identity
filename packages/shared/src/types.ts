@@ -78,7 +78,8 @@ export interface TechGroup {
 
 export interface TechStackProps {
   heading: string;
-  style: 'badges' | 'flat' | 'list';
+  /** `icons` renders real logo tiles (skillicons.dev); the others use shields.io or text. */
+  style: 'logos' | 'icons' | 'badges' | 'flat' | 'list';
   groups: TechGroup[];
 }
 
@@ -230,6 +231,10 @@ export interface FieldDef {
   itemFields?: FieldDef[];
   itemLabelKey?: string;
   addLabel?: string;
+  /** Text, textarea and list fields show an emoji picker unless this is false (URLs, emails…). */
+  emoji?: boolean;
+  /** `tech`: suggest catalog technologies and show each entry's logo. */
+  suggest?: 'tech';
 }
 
 export type SectionCategory = 'Header' | 'Content' | 'Showcase' | 'Connect';

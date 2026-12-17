@@ -8,6 +8,7 @@ import {
   Switch,
   Textarea,
 } from '../../../components/ui/Inputs';
+import { EmojiInput, EmojiTextarea } from '../../../components/ui/EmojiInput';
 import { cn } from '../../../lib/cn';
 import { ObjectListEditor } from './ObjectListEditor';
 import { StringListEditor } from './StringListEditor';
@@ -39,24 +40,42 @@ export function FieldEditor({ field, value, onChange, idPrefix }: FieldEditorPro
     case 'text':
       return (
         <Field label={field.label} hint={field.help} htmlFor={id}>
-          <Input
-            id={id}
-            value={stringValue(value)}
-            placeholder={field.placeholder}
-            onChange={(event) => onChange(event.target.value)}
-          />
+          {field.emoji === false ? (
+            <Input
+              id={id}
+              value={stringValue(value)}
+              placeholder={field.placeholder}
+              onChange={(event) => onChange(event.target.value)}
+            />
+          ) : (
+            <EmojiInput
+              id={id}
+              value={stringValue(value)}
+              placeholder={field.placeholder}
+              onValueChange={onChange}
+            />
+          )}
         </Field>
       );
 
     case 'textarea':
       return (
         <Field label={field.label} hint={field.help} htmlFor={id}>
-          <Textarea
-            id={id}
-            value={stringValue(value)}
-            placeholder={field.placeholder}
-            onChange={(event) => onChange(event.target.value)}
-          />
+          {field.emoji === false ? (
+            <Textarea
+              id={id}
+              value={stringValue(value)}
+              placeholder={field.placeholder}
+              onChange={(event) => onChange(event.target.value)}
+            />
+          ) : (
+            <EmojiTextarea
+              id={id}
+              value={stringValue(value)}
+              placeholder={field.placeholder}
+              onValueChange={onChange}
+            />
+          )}
         </Field>
       );
 

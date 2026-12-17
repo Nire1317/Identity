@@ -50,6 +50,17 @@ export const signInWithDev = createAsyncThunk<SessionDTO>(
   },
 );
 
+export const confirmGitHubConnection = createAsyncThunk<SessionDTO>(
+  'auth/confirmGitHub',
+  async (_arg, { rejectWithValue }) => {
+    try {
+      return await api.confirmGitHub();
+    } catch (error) {
+      return rejectWithValue(errorMessage(error));
+    }
+  },
+);
+
 export const signOut = createAsyncThunk<void>('auth/signOut', async () => {
   await api.logout();
 });
@@ -102,6 +113,9 @@ const authSlice = createSlice({
       .addCase(signInWithDev.rejected, (state, action) => {
         state.signingIn = false;
         state.error = (action.payload as string | undefined) ?? 'Sign-in failed.';
+      })
+      .addCase(confirmGitHubConnection.fulfilled, (state, action) => {
+        applySession(state, action.payload);
       })
       .addCase(signOut.fulfilled, (state) => {
         state.user = null;

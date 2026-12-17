@@ -1,75 +1,217 @@
+import { DEVICON_PATHS } from './devicon';
 import { slugify } from './text';
 
-/** Curated technology catalog: names map to shields.io colors and simple-icons logos. */
+/**
+ * Curated technology catalog. `color` and `logo` drive shields.io badges (simple-icons slugs);
+ * `icon` is the tech-stack-icons id used by the "Logo icons" style (real, full-colour logos).
+ * Only icons bundled by `npm run icons -w @profileforge/asset-generator` can be used: a test
+ * fails when an `icon` here has no SVG in the generated set.
+ */
 export interface TechEntry {
   name: string;
   aliases: string[];
   color: string;
   logo: string;
+  icon?: string;
+}
+
+function tech(
+  name: string,
+  color: string,
+  logo: string,
+  icon?: string,
+  aliases: string[] = [],
+): TechEntry {
+  return { name, aliases, color, logo, icon };
 }
 
 export const TECH_CATALOG: TechEntry[] = [
-  { name: 'TypeScript', aliases: ['ts'], color: '3178C6', logo: 'typescript' },
-  { name: 'JavaScript', aliases: ['js'], color: 'F7DF1E', logo: 'javascript' },
-  { name: 'React', aliases: ['reactjs'], color: '20232A', logo: 'react' },
-  { name: 'Next.js', aliases: ['next', 'nextjs'], color: '000000', logo: 'nextdotjs' },
-  { name: 'Vue', aliases: ['vuejs', 'vue.js'], color: '4FC08D', logo: 'vuedotjs' },
-  { name: 'Svelte', aliases: ['sveltekit'], color: 'FF3E00', logo: 'svelte' },
-  { name: 'Angular', aliases: [], color: 'DD0031', logo: 'angular' },
-  { name: 'Node.js', aliases: ['node', 'nodejs'], color: '5FA04E', logo: 'nodedotjs' },
-  { name: 'Express', aliases: ['expressjs'], color: '000000', logo: 'express' },
-  { name: 'NestJS', aliases: ['nest'], color: 'E0234E', logo: 'nestjs' },
-  { name: 'Python', aliases: ['py'], color: '3776AB', logo: 'python' },
-  { name: 'Django', aliases: [], color: '092E20', logo: 'django' },
-  { name: 'FastAPI', aliases: [], color: '005571', logo: 'fastapi' },
-  { name: 'Go', aliases: ['golang'], color: '00ADD8', logo: 'go' },
-  { name: 'Rust', aliases: [], color: '000000', logo: 'rust' },
-  { name: 'Java', aliases: [], color: 'ED8B00', logo: 'openjdk' },
-  { name: 'Kotlin', aliases: [], color: '7F52FF', logo: 'kotlin' },
-  { name: 'Swift', aliases: [], color: 'F05138', logo: 'swift' },
-  { name: 'PHP', aliases: [], color: '777BB4', logo: 'php' },
-  { name: 'Ruby', aliases: [], color: 'CC342D', logo: 'ruby' },
-  { name: 'C#', aliases: ['csharp', 'dotnet'], color: '512BD4', logo: 'csharp' },
-  { name: 'C++', aliases: ['cpp'], color: '00599C', logo: 'cplusplus' },
-  { name: 'PostgreSQL', aliases: ['postgres', 'psql'], color: '4169E1', logo: 'postgresql' },
-  { name: 'MySQL', aliases: [], color: '4479A1', logo: 'mysql' },
-  { name: 'SQLite', aliases: [], color: '003B57', logo: 'sqlite' },
-  { name: 'MongoDB', aliases: ['mongo'], color: '47A248', logo: 'mongodb' },
-  { name: 'Redis', aliases: [], color: 'FF4438', logo: 'redis' },
-  { name: 'Prisma', aliases: [], color: '2D3748', logo: 'prisma' },
-  { name: 'Sequelize', aliases: [], color: '52B0E7', logo: 'sequelize' },
-  {
-    name: 'Tailwind CSS',
-    aliases: ['tailwind', 'tailwindcss'],
-    color: '06B6D4',
-    logo: 'tailwindcss',
-  },
-  { name: 'CSS', aliases: ['css3'], color: '663399', logo: 'css3' },
-  { name: 'HTML', aliases: ['html5'], color: 'E34F26', logo: 'html5' },
-  { name: 'Redux', aliases: [], color: '764ABC', logo: 'redux' },
-  { name: 'Vite', aliases: [], color: '646CFF', logo: 'vite' },
-  { name: 'Docker', aliases: [], color: '2496ED', logo: 'docker' },
-  { name: 'Kubernetes', aliases: ['k8s'], color: '326CE5', logo: 'kubernetes' },
-  { name: 'AWS', aliases: ['amazonaws'], color: '232F3E', logo: 'amazonwebservices' },
-  { name: 'Vercel', aliases: [], color: '000000', logo: 'vercel' },
-  { name: 'Cloudflare', aliases: [], color: 'F38020', logo: 'cloudflare' },
-  { name: 'GitHub Actions', aliases: ['gha'], color: '2088FF', logo: 'githubactions' },
-  { name: 'Git', aliases: [], color: 'F05032', logo: 'git' },
-  { name: 'Linux', aliases: [], color: 'FCC624', logo: 'linux' },
-  { name: 'GraphQL', aliases: [], color: 'E10098', logo: 'graphql' },
-  { name: 'Figma', aliases: [], color: 'F24E1E', logo: 'figma' },
-  { name: 'Jest', aliases: [], color: 'C21325', logo: 'jest' },
-  { name: 'Vitest', aliases: [], color: '6E9F18', logo: 'vitest' },
-  { name: 'Playwright', aliases: [], color: '2EAD33', logo: 'playwright' },
-  { name: 'Supabase', aliases: [], color: '3FCF8E', logo: 'supabase' },
-  { name: 'Firebase', aliases: [], color: 'FFCA28', logo: 'firebase' },
+  // Languages
+  tech('TypeScript', '3178C6', 'typescript', 'typescript', ['ts']),
+  tech('JavaScript', 'F7DF1E', 'javascript', 'js', ['js']),
+  tech('Python', '3776AB', 'python', 'python', ['py']),
+  tech('Go', '00ADD8', 'go', 'go', ['golang']),
+  tech('Rust', '000000', 'rust', 'rust'),
+  tech('Java', 'ED8B00', 'openjdk', 'java'),
+  tech('Kotlin', '7F52FF', 'kotlin', 'kotlin'),
+  tech('Swift', 'F05138', 'swift', 'swift'),
+  tech('Dart', '0175C2', 'dart', 'dart'),
+  tech('PHP', '777BB4', 'php', 'php'),
+  tech('Ruby', 'CC342D', 'ruby', 'ruby'),
+  tech('C', 'A8B9CC', 'c', undefined),
+  tech('C#', '512BD4', 'csharp', 'csharp', ['csharp']),
+  tech('C++', '00599C', 'cplusplus', undefined, ['cpp']),
+  tech('Scala', 'DC322F', 'scala', 'scala'),
+  tech('Elixir', '4B275F', 'elixir', 'elixir'),
+  tech('Haskell', '5D4F85', 'haskell', 'haskell'),
+  tech('Lua', '2C2D72', 'lua', 'lua'),
+  tech('Zig', 'F7A41D', 'zig', 'zig'),
+  tech('R', '276DC3', 'r', 'r'),
+  tech('Solidity', '363636', 'solidity', 'solidity'),
+  tech('Bash', '4EAA25', 'gnubash', 'bash', ['shell', 'sh']),
+  tech('PowerShell', '5391FE', '', 'powershell'),
+  tech('HTML', 'E34F26', 'html5', 'html5', ['html5']),
+  tech('CSS', '663399', 'css3', 'css3', ['css3']),
+  tech('Sass', 'CC6699', 'sass', 'sass', ['scss']),
+  tech('Markdown', '000000', 'markdown', 'markdown', ['md']),
+
+  // Frontend & mobile
+  tech('React', '20232A', 'react', 'react', ['reactjs', 'react.js']),
+  tech('React Native', '20232A', 'react', 'reactnative', ['reactnative', 'rn']),
+  tech('Expo', '000020', 'expo', 'expo'),
+  tech('Next.js', '000000', 'nextdotjs', 'nextjs', ['next', 'nextjs']),
+  tech('Remix', '000000', 'remix', 'remix'),
+  tech('Vue', '4FC08D', 'vuedotjs', 'vuejs', ['vuejs', 'vue.js']),
+  tech('Nuxt', '00DC82', 'nuxt', 'nuxtjs', ['nuxtjs', 'nuxt.js']),
+  tech('Svelte', 'FF3E00', 'svelte', 'sveltejs', ['sveltekit']),
+  tech('Angular', 'DD0031', 'angular', 'angular'),
+  tech('Solid', '2C4F7C', 'solid', 'solidjs', ['solidjs']),
+  tech('Astro', 'BC52EE', 'astro', 'astro'),
+  tech('jQuery', '0769AD', 'jquery', 'jquery'),
+  tech('Redux', '764ABC', 'redux', 'redux'),
+  tech('Tailwind CSS', '06B6D4', 'tailwindcss', 'tailwindcss', ['tailwind', 'tailwindcss']),
+  tech('Bootstrap', '7952B3', 'bootstrap', 'bootstrap5'),
+  tech('Material UI', '007FFF', 'mui', 'materialui', ['mui', 'materialui']),
+  tech('Three.js', '000000', 'threedotjs', 'threejs', ['threejs']),
+  tech('shadcn/ui', '000000', 'shadcnui', 'shadcnui', ['shadcn']),
+  tech('Chakra UI', '319795', 'chakraui', 'chakraui', ['chakra']),
+  tech('styled-components', 'DB7093', 'styledcomponents', 'styledcomponents', ['styled components']),
+  tech('TanStack Query', 'FF4154', 'reactquery', 'reactquery', ['react query', 'reactquery']),
+  tech('GSAP', '88CE02', 'greensock', 'gsap'),
+  tech('Flutter', '02569B', 'flutter', 'flutter'),
+  tech('Android', '3DDC84', 'android', 'android'),
+  tech('Ionic', '3880FF', 'ionic', 'ionic'),
+  tech('Capacitor', '119EFF', 'capacitor', 'capacitor'),
+  tech('Xcode', '147EFB', 'xcode', 'xcode'),
+  tech('Electron', '47848F', 'electron', 'electron'),
+  tech('Tauri', '24C8D8', 'tauri', 'tauri'),
+  tech('Vite', '646CFF', 'vite', 'vitejs'),
+  tech('Webpack', '8DD6F9', 'webpack', 'webpack'),
+  tech('Storybook', 'FF4785', 'storybook', 'storybook'),
+  tech('Figma', 'F24E1E', 'figma', 'figma'),
+  tech('Framer', '0055FF', 'framer', 'framer'),
+  tech('Photoshop', '31A8FF', 'adobephotoshop', 'photoshop', ['adobe photoshop']),
+  tech('Illustrator', 'FF9A00', 'adobeillustrator', 'adobeillustrator', ['adobe illustrator']),
+
+  // Backend & frameworks
+  tech('Node.js', '5FA04E', 'nodedotjs', 'nodejs', ['node', 'nodejs']),
+  tech('Bun', '000000', 'bun', 'bunjs'),
+  tech('Deno', '000000', 'deno', 'deno'),
+  tech('Express', '000000', 'express', 'expressjs', ['expressjs']),
+  tech('NestJS', 'E0234E', 'nestjs', 'nestjs', ['nest']),
+  tech('Django', '092E20', 'django', 'django'),
+  tech('Flask', '000000', 'flask', 'flask'),
+  tech('FastAPI', '005571', 'fastapi', 'fastapi'),
+  tech('Laravel', 'FF2D20', 'laravel', 'laravel'),
+  tech('Ruby on Rails', 'D30001', 'rubyonrails', 'rails', ['rails']),
+  tech('Spring', '6DB33F', 'spring', 'spring', ['spring boot', 'springboot']),
+  tech('.NET', '512BD4', 'dotnet', 'net', ['dotnet']),
+  tech('GraphQL', 'E10098', 'graphql', 'graphql'),
+  tech('Apollo', '311C87', 'apollographql', 'apollographql', ['apollo graphql']),
+  tech('Stripe', '635BFF', 'stripe', 'stripe'),
+  tech('Clerk', '6C47FF', 'clerk', 'clerk'),
+
+  // Data
+  tech('PostgreSQL', '4169E1', 'postgresql', 'postgresql', ['postgres', 'psql']),
+  tech('MySQL', '4479A1', 'mysql', 'mysql'),
+  tech('SQLite', '003B57', 'sqlite', 'sqlite'),
+  tech('MongoDB', '47A248', 'mongodb', 'mongodb', ['mongo']),
+  tech('Redis', 'FF4438', 'redis', 'redis'),
+  tech('Supabase', '3FCF8E', 'supabase', 'supabase'),
+  tech('Firebase', 'FFCA28', 'firebase', 'firebase'),
+  tech('Appwrite', 'FD366E', 'appwrite', 'appwrite'),
+  tech('PlanetScale', '000000', 'planetscale', 'planetscale'),
+  tech('DynamoDB', '4053D6', 'amazondynamodb', 'dynamodb'),
+  tech('Cassandra', '1287B1', 'apachecassandra', 'cassandradb'),
+  tech('Elasticsearch', '005571', 'elasticsearch', 'elastic'),
+  tech('Kafka', '231F20', 'apachekafka', 'apache-kafka', ['apache kafka']),
+  tech('RabbitMQ', 'FF6600', 'rabbitmq', 'rabbitmq'),
+  tech('Prisma', '2D3748', 'prisma', 'prisma'),
+  tech('Drizzle', 'C5F74F', 'drizzle', 'drizzle', ['drizzle orm']),
+  tech('Sequelize', '52B0E7', 'sequelize', 'sequelize'),
+  tech('Mongoose', '880000', 'mongoose', 'mongoose'),
+
+  // AI & data science
+  tech('TensorFlow', 'FF6F00', 'tensorflow', 'tensorflow'),
+  tech('PyTorch', 'EE4C2C', 'pytorch', 'pytorch'),
+  tech('scikit-learn', 'F7931E', 'scikitlearn', 'scikitlearn', ['sklearn']),
+  tech('OpenCV', '5C3EE8', 'opencv', 'opencv'),
+  tech('OpenAI', '412991', 'openai', 'openai', ['chatgpt']),
+  tech('Claude', 'D97757', 'claude', 'claude'),
+  tech('Hugging Face', 'FFD21E', 'huggingface', 'huggingface', ['huggingface']),
+  tech('LangChain', '1C3C3C', 'langchain', 'langchain'),
+  tech('Ollama', '000000', 'ollama', 'ollama'),
+
+  // Cloud & DevOps
+  tech('Docker', '2496ED', 'docker', 'docker'),
+  tech('Kubernetes', '326CE5', 'kubernetes', 'kubernetes', ['k8s']),
+  tech('AWS', '232F3E', 'amazonwebservices', 'aws', ['amazonaws']),
+  tech('Google Cloud', '4285F4', 'googlecloud', 'gcloud', ['gcp']),
+  tech('Azure', '0078D4', '', 'azure'),
+  tech('Vercel', '000000', 'vercel', 'vercel'),
+  tech('Netlify', '00C7B7', 'netlify', 'netlify'),
+  tech('Heroku', '430098', 'heroku', 'heroku'),
+  tech('Render', '000000', 'render', 'render'),
+  tech('Railway', '0B0D0E', 'railway', 'railway'),
+  tech('DigitalOcean', '0080FF', 'digitalocean', 'digitalocean'),
+  tech('Cloudflare', 'F38020', 'cloudflare', 'cloudflare'),
+  tech('Nginx', '009639', 'nginx', 'nginx'),
+  tech('Terraform', '844FBA', 'terraform', 'terraform'),
+  tech('Jenkins', 'D24939', 'jenkins', undefined),
+  tech('GitHub Actions', '2088FF', 'githubactions', 'github-actions', ['gha']),
+  tech('Git', 'F05032', 'git', 'git'),
+  tech('GitHub', '181717', 'github', 'github'),
+  tech('GitLab', 'FC6D26', 'gitlab', 'gitlab'),
+  tech('Linux', 'FCC624', 'linux', undefined),
+  tech('Ubuntu', 'E95420', 'ubuntu', 'ubuntu'),
+
+  // Testing & tooling
+  tech('Jest', 'C21325', 'jest', 'jest'),
+  tech('Vitest', '6E9F18', 'vitest', 'vitest'),
+  tech('Cypress', '69D3A7', 'cypress', 'cypress'),
+  tech('Selenium', '43B02A', 'selenium', 'selenium'),
+  tech('Playwright', '2EAD33', 'playwright', 'playwright'),
+  tech('Postman', 'FF6C37', 'postman', 'postman'),
+  tech('VS Code', '007ACC', '', 'vscode', ['vscode', 'visual studio code']),
+  tech('npm', 'CB3837', 'npm', 'npm'),
+  tech('Yarn', '2C8EBF', 'yarn', 'yarn'),
+  tech('pnpm', 'F69220', 'pnpm', 'pnpm'),
+  tech('Notion', '000000', 'notion', 'notion'),
+  tech('Jira', '0052CC', 'jira', 'jira'),
+  tech('Slack', '4A154B', 'slack', 'slack'),
+  tech('WordPress', '21759B', 'wordpress', 'wordpress'),
+
+  // Games & hardware
+  tech('Unity', '000000', 'unity', 'unity'),
+  tech('Godot', '478CBF', 'godotengine', undefined),
+  tech('Arduino', '00878F', 'arduino', undefined),
+  tech('Raspberry Pi', 'A22846', 'raspberrypi', 'raspberrypi', ['raspberrypi']),
 ];
 
 export interface ResolvedTech {
   name: string;
   color: string;
   logo: string;
+  /** tech-stack-icons id, when the technology has a real logo icon. */
+  icon: string | null;
+  /** devicon path (see DEVICON_PATHS), when the technology is in the devicon set. */
+  devicon: string | null;
   known: boolean;
+}
+
+/**
+ * Splits a group's entries into technologies drawn as logo tiles and the rest (shown as badges).
+ * The renderer and the asset generator both use this, so the image and its markup always agree.
+ */
+export function splitTechItems(items: string[]): { icons: ResolvedTech[]; others: ResolvedTech[] } {
+  const icons: ResolvedTech[] = [];
+  const others: ResolvedTech[] = [];
+  for (const item of items) {
+    if (!item.trim()) continue;
+    const tech = resolveTech(item);
+    (tech.icon ? icons : others).push(tech);
+  }
+  return { icons, others };
 }
 
 const TECH_INDEX = new Map<string, TechEntry>();
@@ -81,12 +223,23 @@ for (const entry of TECH_CATALOG) {
 export function resolveTech(name: string): ResolvedTech {
   const trimmed = name.trim();
   const entry = TECH_INDEX.get(trimmed.toLowerCase());
-  if (entry) return { name: entry.name, color: entry.color, logo: entry.logo, known: true };
+  if (entry) {
+    return {
+      name: entry.name,
+      color: entry.color,
+      logo: entry.logo,
+      icon: entry.icon ?? null,
+      devicon: DEVICON_PATHS[entry.name] ?? null,
+      known: true,
+    };
+  }
   const slug = slugify(trimmed).replace(/-/g, '');
   return {
     name: trimmed || 'Unknown',
     color: '64748B',
     logo: slug,
+    icon: null,
+    devicon: null,
     known: false,
   };
 }

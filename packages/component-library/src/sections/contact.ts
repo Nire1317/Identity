@@ -13,8 +13,8 @@ export const contactDefinition: SectionDefinition<'contact'> = {
   fields: [
     { key: 'heading', label: 'Heading', type: 'text', placeholder: 'Get in Touch' },
     { key: 'message', label: 'Message', type: 'textarea' },
-    { key: 'email', label: 'Email', type: 'text', placeholder: 'you@example.com' },
-    { key: 'calendarUrl', label: 'Scheduling URL', type: 'text', placeholder: 'https://cal.com/…' },
+    { key: 'email', label: 'Email', type: 'text', placeholder: 'you@example.com', emoji: false },
+    { key: 'calendarUrl', label: 'Scheduling URL', type: 'text', placeholder: 'https://cal.com/…', emoji: false },
     {
       key: 'alignment',
       label: 'Alignment',

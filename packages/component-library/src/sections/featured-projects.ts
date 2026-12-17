@@ -97,8 +97,8 @@ export const featuredProjectsDefinition: SectionDefinition<'featuredProjects'> =
       itemFields: [
         { key: 'name', label: 'Name', type: 'text' },
         { key: 'description', label: 'Description', type: 'textarea' },
-        { key: 'url', label: 'Repository URL', type: 'text', placeholder: 'https://github.com/…' },
-        { key: 'language', label: 'Language', type: 'text', placeholder: 'TypeScript' },
+        { key: 'url', label: 'Repository URL', type: 'text', placeholder: 'https://github.com/…', emoji: false },
+        { key: 'language', label: 'Language', type: 'text', placeholder: 'TypeScript', emoji: false },
         { key: 'stars', label: 'Stars', type: 'number', min: 0, max: 2000000 },
       ],
     },

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
-import { API_ERROR_CODES, type SessionDTO } from '@profileforge/shared';
+import type { PendingGitHubConnectionDTO, SessionDTO } from '@profileforge/shared';
 import type { AppContext } from '../context';
 import { asyncHandler } from '../utils/async-handler';
 import { ApiError } from '../utils/errors';
@@ -9,7 +9,11 @@ import {
   exchangeOAuthCode,
   fetchAuthenticatedUser,
   fetchPrimaryEmail,
+  revokeOAuthToken,
 } from '../services/github';
+
+/** How long a GitHub account waits on the confirm page before the user must start again. */
+const PENDING_CONNECTION_TTL_MS = 10 * 60 * 1000;
 import { toPublicUser } from '../utils/serializers';
 import { logControllerError, toErrorResponse } from '../utils/http';
 
@@ -121,39 +125,21 @@ export function createAuthControllers(context: AppContext) {
         const exchanged = await exchangeOAuthCode(config.github, code);
         const profile = await fetchAuthenticatedUser(exchanged.accessToken);
         const email = profile.email ?? (await fetchPrimaryEmail(exchanged.accessToken));
-        const now = new Date();
 
-        const [user] = await models.User.findOrCreate({
-          where: { githubId: String(profile.id) },
-          defaults: {
-            githubId: String(profile.id),
-            login: profile.login,
-            name: profile.name,
-            email,
-            avatarUrl: profile.avatar_url,
-            accessTokenEnc: cipher.encrypt(exchanged.accessToken),
-            tokenScopes: exchanged.scopes,
-            tokenUpdatedAt: now,
-            connectedAt: now,
-          },
-        });
-
-        await user.update({
+        // Nothing is linked yet: the user confirms this account on the connect page first.
+        req.session.pendingGitHub = {
+          githubId: String(profile.id),
           login: profile.login,
           name: profile.name,
           email,
           avatarUrl: profile.avatar_url,
-          accessTokenEnc: cipher.encrypt(exchanged.accessToken),
-          tokenScopes: exchanged.scopes,
-          tokenUpdatedAt: now,
-          connectedAt: user.connectedAt ?? now,
-        });
-
-        await regenerateSession(req);
-        req.session.userId = user.id;
+          tokenEnc: cipher.encrypt(exchanged.accessToken),
+          scopes: exchanged.scopes,
+          expiresAt: Date.now() + PENDING_CONNECTION_TTL_MS,
+        };
         await saveSession(req);
 
-        return res.redirect(`${config.webOrigin}/dashboard?connected=1`);
+        return res.redirect(`${config.webOrigin}/connect/github`);
       } catch (error_) {
         redirectWithError(
           context,
@@ -164,6 +150,124 @@ export function createAuthControllers(context: AppContext) {
       }
     } catch (error) {
       logControllerError('GET /api/auth/github/callback', error);
+      const { status, body } = toErrorResponse(error);
+      return res.status(status).json(body);
+    }
+  });
+
+  /** The pending connection in this session, or null (expired ones are dropped). */
+  function readPending(req: Request): NonNullable<Request['session']['pendingGitHub']> | null {
+    const pending = req.session.pendingGitHub;
+    if (!pending) return null;
+    if (pending.expiresAt <= Date.now()) {
+      delete req.session.pendingGitHub;
+      return null;
+    }
+    return pending;
+  }
+
+  const noPendingConnection = () =>
+    ApiError.notFound('There is no GitHub account waiting for confirmation. Connect again.');
+
+  // desc: show the GitHub account waiting for confirmation (never returns the token)
+  // method: GET
+  // route: /api/auth/github/pending
+  // access: Public (scoped to the current session)
+  const getPendingGitHub = asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const pending = readPending(req);
+      if (!pending) throw noPendingConnection();
+
+      const body: { pending: PendingGitHubConnectionDTO } = {
+        pending: {
+          login: pending.login,
+          name: pending.name ?? '',
+          email: pending.email ?? '',
+          avatarUrl: pending.avatarUrl,
+          scopes: pending.scopes,
+          expiresAt: new Date(pending.expiresAt).toISOString(),
+          currentLogin: req.currentUser?.login ?? null,
+        },
+      };
+      return res.status(200).json(body);
+    } catch (error) {
+      logControllerError('GET /api/auth/github/pending', error);
+      const { status, body } = toErrorResponse(error);
+      return res.status(status).json(body);
+    }
+  });
+
+  // desc: link the confirmed GitHub account, store the encrypted token and rotate the session
+  // method: POST
+  // route: /api/auth/github/confirm
+  // access: Public (scoped to the current session)
+  const confirmGitHub = asyncHandler(async (req: Request, res: Response) => {
+    try {
+      // Requiring a JSON body forces a CORS preflight, so other sites cannot confirm for you.
+      if ((req.body as { confirm?: unknown } | undefined)?.confirm !== true) {
+        throw ApiError.validation('Send { "confirm": true } to link this GitHub account.');
+      }
+      const pending = readPending(req);
+      if (!pending) throw noPendingConnection();
+
+      const now = new Date();
+      const profile = {
+        login: pending.login,
+        name: pending.name,
+        email: pending.email,
+        avatarUrl: pending.avatarUrl,
+        accessTokenEnc: pending.tokenEnc,
+        tokenScopes: pending.scopes,
+        tokenUpdatedAt: now,
+      };
+
+      const [user, created] = await models.User.findOrCreate({
+        where: { githubId: pending.githubId },
+        defaults: { githubId: pending.githubId, ...profile, connectedAt: now },
+      });
+      if (!created) await user.update({ ...profile, connectedAt: user.connectedAt ?? now });
+
+      await regenerateSession(req);
+      req.session.userId = user.id;
+      await saveSession(req);
+
+      const body: SessionDTO = {
+        authenticated: true,
+        user: toPublicUser(user),
+        githubOAuthConfigured: config.github.configured,
+        devAuthEnabled: config.devAuthEnabled,
+      };
+      return res.status(200).json(body);
+    } catch (error) {
+      logControllerError('POST /api/auth/github/confirm', error);
+      const { status, body } = toErrorResponse(error);
+      return res.status(status).json(body);
+    }
+  });
+
+  // desc: discard the pending GitHub account and revoke its new token
+  // method: POST
+  // route: /api/auth/github/cancel
+  // access: Public (scoped to the current session)
+  const cancelGitHub = asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const pending = req.session.pendingGitHub;
+      delete req.session.pendingGitHub;
+      await saveSession(req);
+
+      if (pending) {
+        let token: string | null = null;
+        try {
+          token = cipher.decrypt(pending.tokenEnc);
+        } catch {
+          token = null;
+        }
+        if (token) await revokeOAuthToken(config.github, token);
+      }
+
+      return res.status(200).json({ ok: true });
+    } catch (error) {
+      logControllerError('POST /api/auth/github/cancel', error);
       const { status, body } = toErrorResponse(error);
       return res.status(status).json(body);
     }
@@ -252,6 +356,9 @@ export function createAuthControllers(context: AppContext) {
     getSession,
     startGitHubAuth,
     handleGitHubCallback,
+    getPendingGitHub,
+    confirmGitHub,
+    cancelGitHub,
     logout,
     disconnectGitHub,
     devSignIn,

@@ -68,6 +68,7 @@ export const githubStatsDefinition: SectionDefinition<'githubStats'> = {
       type: 'text',
       placeholder: 'octocat',
       help: 'Leave empty to use the username of your connected GitHub account.',
+      emoji: false,
     },
     {
       key: 'cards',

@@ -18,6 +18,9 @@ const BuilderPage = lazy(() =>
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
 );
+const ConnectGitHubPage = lazy(() =>
+  import('./pages/ConnectGitHubPage').then((module) => ({ default: module.ConnectGitHubPage })),
+);
 const TemplatesPage = lazy(() =>
   import('./pages/TemplatesPage').then((module) => ({ default: module.TemplatesPage })),
 );
@@ -73,6 +76,14 @@ export function App() {
         <Route element={<AppShell />}>
           <Route index element={<LandingPage />} />
           <Route path="signin" element={<SignInPage />} />
+          <Route
+            path="connect/github"
+            element={
+              <Suspense fallback={<LoadingState label="Loading…" />}>
+                <ConnectGitHubPage />
+              </Suspense>
+            }
+          />
           <Route
             path="templates"
             element={

@@ -7,7 +7,15 @@ import {
   type RefObject,
 } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Github, Plus } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  GitPullRequest,
+  Github,
+  Lightbulb,
+  Plus,
+} from 'lucide-react';
 import { officialTemplates, sectionList } from '@profileforge/component-library';
 import { cn } from '../lib/cn';
 import { sectionIcon } from '../lib/icons';
@@ -529,6 +537,79 @@ function Faq() {
   );
 }
 
+const CONTRIBUTE = [
+  {
+    icon: Lightbulb,
+    title: 'Share an idea',
+    body: 'Open an issue describing what you’d like to see.',
+    href: SITE.issuesUrl,
+  },
+  {
+    icon: GitPullRequest,
+    title: 'Send a pull request',
+    body: 'Fix a bug, add a section or a template.',
+    href: SITE.repoUrl,
+  },
+  {
+    icon: BookOpen,
+    title: 'Read the guide',
+    body: 'Local setup, project layout and what a good pull request looks like.',
+    href: SITE.contributingUrl,
+  },
+];
+
+function Contribute() {
+  return (
+    <section className="border-t border-line">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <SectionHeading
+          eyebrow="Contribute"
+          title={
+            <>
+              Have an idea? <Accent>Help make it better.</Accent>
+            </>
+          }
+        >
+          {SITE.name} is open source and built in the open. If you have an idea to improve the app,
+          spot a bug, or want to add a section or template, feel free to contribute.
+        </SectionHeading>
+        <ul className="grid gap-3 sm:grid-cols-3 lg:self-end">
+          {CONTRIBUTE.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <Reveal as="li" key={item.title} delay={index * 90}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="group flex h-full flex-col gap-3 rounded-xl border border-line bg-surface p-4 transition duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-overlay"
+                >
+                  <span className="flex items-center justify-between">
+                    <span className="grid size-9 place-items-center rounded-lg border border-line text-ink transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
+                      <Icon
+                        className="size-4 transition-transform duration-300 group-hover:scale-110"
+                        aria-hidden
+                      />
+                    </span>
+                    <ArrowUpRight
+                      className="size-4 text-faint transition-[transform,color] group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-ink"
+                      aria-hidden
+                    />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium text-ink">{item.title}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{item.body}</span>
+                  </span>
+                </a>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function ClosingCta() {
   return (
     <section className="relative isolate overflow-hidden border-t border-line">
@@ -591,6 +672,7 @@ export function LandingPage() {
       <SectionLibrary />
       <Features />
       <Faq />
+      <Contribute />
       <ClosingCta />
 
       <footer className="border-t border-line">
@@ -611,6 +693,14 @@ export function LandingPage() {
               className="transition-colors hover:text-ink"
             >
               GitHub
+            </a>
+            <a
+              href={SITE.contributingUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="transition-colors hover:text-ink"
+            >
+              Contribute
             </a>
             <span>MIT License</span>
           </nav>

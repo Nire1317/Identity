@@ -106,6 +106,21 @@ export interface SessionDTO {
   devAuthEnabled: boolean;
 }
 
+/**
+ * A GitHub account that finished OAuth but is not linked yet. The user must confirm it on
+ * the connect page before Identity stores the token. Never includes the token itself.
+ */
+export interface PendingGitHubConnectionDTO {
+  login: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  scopes: string[];
+  expiresAt: string;
+  /** Login of the account signed in right now, if any; confirming switches to `login`. */
+  currentLogin: string | null;
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;
