@@ -83,13 +83,29 @@ export function toErrorResponse(error: unknown): ErrorResponse {
     };
   }
 
+  // Client errors raised by Express middleware (body-parser's 413, 415, ...).
+  if (isExposedClientError(error)) {
+    return {
+      status: error.status,
+      body: body(API_ERROR_CODES.validation, error.message),
+    };
+  }
+
   return {
     status: 500,
     body: body(API_ERROR_CODES.internal, 'Something went wrong on the server. Please try again.'),
   };
 }
 
-/** Consistent server log prefix for controller failures. */
-export function logControllerError(route: string, error: unknown): void {
-  console.error(`>>> ${route} | ERROR:`, error);
+/** `http-errors` instances mark messages that are safe to show the client with `expose`. */
+function isExposedClientError(error: unknown): error is { status: number; message: string } {
+  if (typeof error !== 'object' || error === null) return false;
+  const { status, expose, message } = error as Record<string, unknown>;
+  return (
+    expose === true &&
+    typeof status === 'number' &&
+    status >= 400 &&
+    status < 500 &&
+    typeof message === 'string'
+  );
 }

@@ -137,25 +137,26 @@ export function buildAuthorizeUrl(github: GitHubAppConfig, state: string): strin
  * Revoke a single OAuth token (used when the user cancels a pending connection).
  * Best effort: failures are logged and ignored because the token is discarded anyway.
  */
+/** Revoke an OAuth token. An already-revoked token (404) counts as success. */
 export async function revokeOAuthToken(github: GitHubAppConfig, token: string): Promise<void> {
-  try {
-    const basic = Buffer.from(`${github.clientId}:${github.clientSecret}`).toString('base64');
-    const response = await fetch(`${API_BASE}/applications/${github.clientId}/token`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Basic ${basic}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json',
-        'User-Agent': USER_AGENT,
-      },
-      body: JSON.stringify({ access_token: token }),
-    });
-    if (!response.ok && response.status !== 404) {
-      console.warn(`[api] GitHub token revocation returned ${response.status}.`);
-    }
-  } catch (error) {
-    console.warn('[api] GitHub token revocation failed:', error);
+  const basic = Buffer.from(`${github.clientId}:${github.clientSecret}`).toString('base64');
+  const response = await fetch(`${API_BASE}/applications/${github.clientId}/token`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Basic ${basic}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json',
+      'User-Agent': USER_AGENT,
+    },
+    body: JSON.stringify({ access_token: token }),
+  });
+  if (!response.ok && response.status !== 404) {
+    throw new GitHubApiError(
+      response.status,
+      'GITHUB_ERROR',
+      `GitHub token revocation returned ${response.status}.`,
+    );
   }
 }
 

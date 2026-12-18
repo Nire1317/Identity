@@ -1,23 +1,15 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
-import { API_ERROR_CODES } from '@profileforge/shared';
 import type { AppContext } from '../context';
 import { createAuthControllers } from '../controllers/auth';
 import { requireAuth } from '../middleware/auth';
+import { createRateLimiter } from '../middleware/rate-limit';
 
 export function createAuthRouter(context: AppContext): Router {
   const router = Router();
   const controllers = createAuthControllers(context);
-
-  const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
+  const loginLimiter = createRateLimiter(context, {
     limit: 60,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    skip: () => context.config.isTest,
-    message: {
-      error: { code: API_ERROR_CODES.rateLimited, message: 'Too many sign-in attempts.' },
-    },
+    message: 'Too many sign-in attempts.',
   });
 
   router.get('/session', controllers.getSession);

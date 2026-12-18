@@ -5,7 +5,6 @@ import type { AppContext } from '../context';
 import { asyncHandler } from '../utils/async-handler';
 import { ApiError } from '../utils/errors';
 import { toTemplateDTO } from '../utils/serializers';
-import { logControllerError, toErrorResponse } from '../utils/http';
 
 function fallbackTemplates(): TemplateDTO[] {
   return officialTemplates.map((template) => ({
@@ -31,16 +30,10 @@ export function createTemplateControllers(context: AppContext) {
   // route: /api/templates
   // access: Public
   const listTemplates = asyncHandler(async (_req: Request, res: Response) => {
-    try {
-      const templates = await models.Template.findAll({ order: [['name', 'ASC']] });
-      return res.status(200).json({
-        templates: templates.length > 0 ? templates.map(toTemplateDTO) : fallbackTemplates(),
-      });
-    } catch (error) {
-      logControllerError('GET /api/templates', error);
-      const { status, body } = toErrorResponse(error);
-      return res.status(status).json(body);
-    }
+    const templates = await models.Template.findAll({ order: [['name', 'ASC']] });
+    return res.status(200).json({
+      templates: templates.length > 0 ? templates.map(toTemplateDTO) : fallbackTemplates(),
+    });
   });
 
   // desc: read one template by slug
@@ -48,22 +41,16 @@ export function createTemplateControllers(context: AppContext) {
   // route: /api/templates/:slug
   // access: Public
   const getTemplate = asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const slug = String(req.params.slug ?? '');
-      const template = await models.Template.findOne({ where: { slug } });
+    const slug = String(req.params.slug ?? '');
+    const template = await models.Template.findOne({ where: { slug } });
 
-      if (!template) {
-        const fallback = fallbackTemplates().find((entry) => entry.slug === slug);
-        if (!fallback) throw ApiError.notFound('Template not found.');
-        return res.status(200).json({ template: fallback });
-      }
-
-      return res.status(200).json({ template: toTemplateDTO(template) });
-    } catch (error) {
-      logControllerError('GET /api/templates/:slug', error);
-      const { status, body } = toErrorResponse(error);
-      return res.status(status).json(body);
+    if (!template) {
+      const fallback = fallbackTemplates().find((entry) => entry.slug === slug);
+      if (!fallback) throw ApiError.notFound('Template not found.');
+      return res.status(200).json({ template: fallback });
     }
+
+    return res.status(200).json({ template: toTemplateDTO(template) });
   });
 
   return { listTemplates, getTemplate };
